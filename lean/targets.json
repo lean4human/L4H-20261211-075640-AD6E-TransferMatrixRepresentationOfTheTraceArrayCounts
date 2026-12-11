@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-075640-AD6E-TransferMatrixRepresentationOfTheTraceArrayCounts",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "written-result",
+      "reading": {
+        "en": {
+          "statement": "Let $a^{(m)}_n$ be the number of binary arrays $A\\in\\{0,1\\}^{(n+1)\\times m}$ (labeled, open boundary) whose block traces $t_{i,j}=A_{i,j}+A_{i+1,j+1}$ satisfy $t_{i,j}\\ne t_{i,j+1}$ for $j<m-2$ and $t_{i,j}\\ne t_{i+1,j}$ for $i<n-1$. Let $R=\\{0,1\\}^m$, $\\tau_j(r,s)=r_j+s_{j+1}$ for $0\\le j<m-1$, and $S_m=\\{(r,s)\\in R^2:\\tau_j(r,s)\\ne\\tau_{j+1}(r,s)\\text{ for }0\\le j<m-2\\}$. Let $T_m$ be the 0/1 matrix on $S_m$ with an edge $(r,s)\\to(s,t)$ iff $(s,t)\\in S_m$ and $\\tau_j(r,s)\\ne\\tau_j(s,t)$ for all $0\\le j<m-1$, and $\\mathbf1$ the all-ones vector. Then for all $m\\ge2$ and $n\\ge1$, $a^{(m)}_n=\\mathbf1^{\\mathsf T}T_m^{n-1}\\mathbf1$ (for $m=6$ this is the source's Lemma 2).",
+          "title": "Transfer-matrix representation of the trace array counts",
+          "value": "It turns an all-length counting problem into linear algebra on a finite matrix, which underlies every other result of the paper.\n\nArrays correspond bijectively to walks of consecutive row pairs: the state condition enforces the horizontal rule within a pair, and the edge condition enforces the vertical rule between overlapping pairs. Counting walks whose length is two less than the number of rows gives the formula."
+        },
+        "zh": {
+          "statement": "设 $a^{(m)}_n$ 为满足下述条件的二元数组 $A\\in\\{0,1\\}^{(n+1)\\times m}$ 的个数（带标号、开边界）：块迹 $t_{i,j}=A_{i,j}+A_{i+1,j+1}$ 满足：当 $j<m-2$ 时 $t_{i,j}\\ne t_{i,j+1}$，当 $i<n-1$ 时 $t_{i,j}\\ne t_{i+1,j}$。令 $R=\\{0,1\\}^m$，$\\tau_j(r,s)=r_j+s_{j+1}$（$0\\le j<m-1$），$S_m=\\{(r,s)\\in R^2:\\ \\text{对 }0\\le j<m-2\\text{ 有 }\\tau_j(r,s)\\ne\\tau_{j+1}(r,s)\\}$。设 $T_m$ 为 $S_m$ 上的 0/1 矩阵，存在边 $(r,s)\\to(s,t)$ 当且仅当 $(s,t)\\in S_m$ 且对所有 $0\\le j<m-1$ 有 $\\tau_j(r,s)\\ne\\tau_j(s,t)$；$\\mathbf1$ 为全 1 向量。则对所有 $m\\ge2$、$n\\ge1$，$a^{(m)}_n=\\mathbf1^{\\mathsf T}T_m^{n-1}\\mathbf1$（$m=6$ 时即原文引理 2）。",
+          "title": "迹数组计数的转移矩阵表示",
+          "value": "它把对所有长度的计数问题化为有限矩阵上的线性代数，是本文其余结果的基础。\n\n数组与相邻行对的游走一一对应：状态条件保证行对内部的水平规则，边条件保证相重叠行对之间的竖直规则。计数长度比数组行数少二的游走即得公式。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "locator": "Manuscript lines 85, 67–68, 74–75, 216–218",
+        "path": "README.md",
+        "prior_credit": "Proved by Haobo Ma and Wenlin Zhang; the transfer-matrix method is classical (Stanley, Enumerative Combinatorics 1, §4.7).",
+        "revision": "4e06e812177d40091d8e1faf6d72deaa472b74ed",
+        "sha256": "0a5d7f0d633e891d4b3cae2d9a56a16e802bd70fb1620757a0d534c10f997aab"
+      },
+      "state": "preparing",
+      "target_digest": "64bca499400865f67c7f776d13f713f92109d61faab635bfdc28d7b3f21777d7"
+    }
+  }
 }
