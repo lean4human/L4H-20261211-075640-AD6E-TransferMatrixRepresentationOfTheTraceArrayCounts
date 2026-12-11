@@ -24,6 +24,30 @@
           "value": "它把对所有长度的计数问题化为有限矩阵上的线性代数，是本文其余结果的基础。\n\n数组与相邻行对的游走一一对应：状态条件保证行对内部的水平规则，边条件保证相重叠行对之间的竖直规则。计数长度比数组行数少二的游走即得公式。"
         }
       },
+      "review": {
+        "boundary_cases": "$n=1$ included: $T^0=I$ so $a^{(m)}_1=|S_m|$ (680 for $m=6$).",
+        "correspondence": {
+          "conclusion": "$a^{(m)}_n=\\mathbf1^{T}T_m^{n-1}\\mathbf1$; for $m=6$ this is Lemma 2, $a_n=\\mathbf1^TT^{n-1}\\mathbf1$.",
+          "correspondence": "The Lean definitions follow Section 2 exactly. `tau p j = r_j + s_{j+1}`; `inStates` requires τ_j≠τ_{j+1} for j+2<m (0≤j<m-2, i.e. j<4 at m=6); and `transferMatrix` has entry 1 iff the second row of the source pair equals the first row of the target and τ_j(r,s)≠τ_j(s,t) for all j<m-1. Requiring the target to be in S_m is built into the index type. Since `1ᵀ T^{n-1} 1` is the sum of all entries of T^{n-1}, the statement for every n≥1 (with n=1 giving |S_m|) is exactly the source lemma. The only extension is to general m≥2, and the source itself asserts that.",
+          "definitions": "$a^{(m)}_n$: number of $(n+1)\\times m$ binary arrays with the trace rule of Section 1 ($a_n=a^{(6)}_n$). $R=\\{0,1\\}^m$, $\\tau_j(r,s)=r_j+s_{j+1}$ ($0\\le j<m-1$). State set $S_m=\\{(r,s)\\in R^2:\\tau_j(r,s)\\ne\\tau_{j+1}(r,s)\\ \\text{for } 0\\le j<m-2\\}$. $T_m$ is the 0/1 matrix on $S_m$ with an edge $(r,s)\\to(s,t)$ iff $(s,t)\\in S_m$ and $\\tau_j(r,s)\\ne\\tau_j(s,t)$ for all $0\\le j<m-1$. $\\mathbf1$ is the all-ones vector on $S_m$.",
+          "hypotheses": "$n\\ge1$ (and $m\\ge2$ for the general-width version stated in Section 4).",
+          "reviewer": "site-review-e36dhtsiLP01O9NVk6Lf5G2LqaxuaNtHOEK8wsD2qWg",
+          "scope": "Original curated target direct-584116ab6d5de34b4a5ff800 / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+          "source_statement": "Let $a^{(m)}_n$ be the number of binary arrays $A\\in\\{0,1\\}^{(n+1)\\times m}$ (labeled, open boundary) whose block traces $t_{i,j}=A_{i,j}+A_{i+1,j+1}$ satisfy $t_{i,j}\\ne t_{i,j+1}$ for $j<m-2$ and $t_{i,j}\\ne t_{i+1,j}$ for $i<n-1$. Let $R=\\{0,1\\}^m$, $\\tau_j(r,s)=r_j+s_{j+1}$ for $0\\le j<m-1$, and $S_m=\\{(r,s)\\in R^2:\\tau_j(r,s)\\ne\\tau_{j+1}(r,s)\\text{ for }0\\le j<m-2\\}$. Let $T_m$ be the 0/1 matrix on $S_m$ with an edge $(r,s)\\to(s,t)$ iff $(s,t)\\in S_m$ and $\\tau_j(r,s)\\ne\\tau_j(s,t)$ for all $0\\le j<m-1$, and $\\mathbf1$ the all-ones vector. Then for all $m\\ge2$ and $n\\ge1$, $a^{(m)}_n=\\mathbf1^{\\mathsf T}T_m^{n-1}\\mathbf1$ (for $m=6$ this is the source's Lemma 2)."
+        },
+        "dependencies": "Bijection between arrays and walks of row pairs (proof of Lemma 2); transfer-matrix method (Stanley, EC1 §4.7).",
+        "domains": "$m\\in\\mathbb N$, $m\\ge2$; $n\\in\\mathbb N$, $n\\ge1$; matrix entries in $\\mathbb Z$.",
+        "evidence": {
+          "audit_sha256": "635b4d1fd13914a901767e5b7fb786c776c4b22b9915648c99b6c23b60e41311",
+          "owner_pull_request": 1,
+          "proposal_sha256": "5c6c8e3545643a3a85f4594afed762c3f1adabe7192b07399c52f1e32e0e3d5c"
+        },
+        "nonvacuity": "$S_6$ has 680 states and 3456 edges (source, Section 2), so both sides are nonzero.",
+        "preparer": "site-publication-4e06e812177d40091d8e1faf6d72deaa472b74ed",
+        "reviewer": "site-review-e36dhtsiLP01O9NVk6Lf5G2LqaxuaNtHOEK8wsD2qWg",
+        "source_sha256": "0a5d7f0d633e891d4b3cae2d9a56a16e802bd70fb1620757a0d534c10f997aab",
+        "target_digest": "64bca499400865f67c7f776d13f713f92109d61faab635bfdc28d7b3f21777d7"
+      },
       "source": {
         "authors": [
           "Haobo Ma",
@@ -35,7 +59,7 @@
         "revision": "4e06e812177d40091d8e1faf6d72deaa472b74ed",
         "sha256": "0a5d7f0d633e891d4b3cae2d9a56a16e802bd70fb1620757a0d534c10f997aab"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "64bca499400865f67c7f776d13f713f92109d61faab635bfdc28d7b3f21777d7"
     }
   }
