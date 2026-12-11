@@ -1,0 +1,76 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $a^{(m)}_n$ be the number of binary arrays $A\\in\\{0,1\\}^{(n+1)\\times m}$ (labeled, open boundary) whose block traces $t_{i,j}=A_{i,j}+A_{i+1,j+1}$ satisfy $t_{i,j}\\ne t_{i,j+1}$ for $j<m-2$ and $t_{i,j}\\ne t_{i+1,j}$ for $i<n-1$. Let $R=\\{0,1\\}^m$, $\\tau_j(r,s)=r_j+s_{j+1}$ for $0\\le j<m-1$, and $S_m=\\{(r,s)\\in R^2:\\tau_j(r,s)\\ne\\tau_{j+1}(r,s)\\text{ for }0\\le j<m-2\\}$. Let $T_m$ be the 0/1 matrix on $S_m$ with an edge $(r,s)\\to(s,t)$ iff $(s,t)\\in S_m$ and $\\tau_j(r,s)\\ne\\tau_j(s,t)$ for all $0\\le j<m-1$, and $\\mathbf1$ the all-ones vector. Then for all $m\\ge2$ and $n\\ge1$, $a^{(m)}_n=\\mathbf1^{\\mathsf T}T_m^{n-1}\\mathbf1$ (for $m=6$ this is the source's Lemma 2).",
+      "id": "curated-target",
+      "lean_fragment": "import Mathlib\n\nopen Classical\n\n/-- Source (note.tex, Section 1): trace-admissible `(n+1) × m` binary arrays. -/\ndef traceAdmissible (n m : ℕ) (A : Fin (n + 1) → Fin m → Bool) : Prop :=\n  let e : ℕ → ℕ → ℕ := fun i j =>\n    if h : i < n + 1 ∧ j < m then (A ⟨i, h.1⟩ ⟨j, h.2⟩).toNat else 0\n  let t : ℕ → ℕ → ℕ := fun i j => e i j + e (i + 1) (j + 1)\n  (∀ i j : ℕ, i < n → j + 2 < m → t i j ≠ t i (j + 1)) ∧\n  (∀ i j : ℕ, i + 1 < n → j + 1 < m → t i j ≠ t (i + 1) j)\n\n/-- Number of admissible `(n+1) × m` binary arrays; `a^{(m)}_n` in the source. -/\nnoncomputable def traceCount (n m : ℕ) : ℕ :=\n  Nat.card {A : Fin (n + 1) → Fin m → Bool // traceAdmissible n m A}\n\n/-- Entry `r_j` of a binary row of length `m` as a natural number (0 out of range). -/\ndef rowVal {m : ℕ} (r : Fin m → Bool) (j : ℕ) : ℕ :=\n  if h : j < m then (r ⟨j, h⟩).toNat else 0\n\n/-- Source (Section 2): `τ_j(r,s) = r_j + s_{j+1}` for `0 ≤ j < m-1`. -/\ndef tau {m : ℕ} (p : (Fin m → Bool) × (Fin m → Bool)) (j : ℕ) : ℕ :=\n  rowVal p.1 j + rowVal p.2 (j + 1)\n\n/-- Source (Section 2): the state set `S_m = {(r,s) : τ_j ≠ τ_{j+1} for 0 ≤ j < m-2}`. -/\ndef inStates (m : ℕ) (p : (Fin m → Bool) × (Fin m → Bool)) : Prop :=\n  ∀ j : ℕ, j + 2 < m → tau p j ≠ tau p (j + 1)\n\n/-- The state type `S_m`. -/\nabbrev States (m : ℕ) := {p : (Fin m → Bool) × (Fin m → Bool) // inStates m p}\n\n/-- Source (Section 2): transfer matrix `T_m` on `S_m`; entry `((r,s),(s',t))` is `1`\nexactly when `s' = s` and `τ_j(r,s) ≠ τ_j(s,t)` for every `0 ≤ j < m-1`\n(the target `(s,t)` lies in `S_m` by construction of the index type). -/\nnoncomputable def transferMatrix (m : ℕ) : Matrix (States m) (States m) ℤ :=\n  fun p q => if p.1.2 = q.1.1 ∧ ∀ j : ℕ, j + 1 < m → tau p.1 j ≠ tau q.1 j then 1 else 0\n\n/-- Lemma 2 (stated for width 6; the source notes the same bijection gives every width\n`m ≥ 2`): `a^{(m)}_n = 1ᵀ T_m^{n-1} 1` for every `n ≥ 1`. Here `1ᵀ M 1` is the sum of all\nentries of `M`. -/\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 2 ≤ m → ∀ n : ℕ, 1 ≤ n →\n    (traceCount n m : ℤ) = ∑ p : States m, ∑ q : States m, (transferMatrix m ^ (n - 1)) p q\n",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "written-result",
+  "producer_operation": "site-publication-4e06e812177d40091d8e1faf6d72deaa472b74ed",
+  "reading": {
+    "en": {
+      "contribution": "Arrays correspond bijectively to walks of consecutive row pairs: the state condition enforces the horizontal rule within a pair, and the edge condition enforces the vertical rule between overlapping pairs. Counting walks whose length is two less than the number of rows gives the formula.",
+      "credit": "Proved by Haobo Ma and Wenlin Zhang; the transfer-matrix method is classical (Stanley, Enumerative Combinatorics 1, §4.7).",
+      "motivation": "It turns an all-length counting problem into linear algebra on a finite matrix, which underlies every other result of the paper.",
+      "statement": "Let $a^{(m)}_n$ be the number of binary arrays $A\\in\\{0,1\\}^{(n+1)\\times m}$ (labeled, open boundary) whose block traces $t_{i,j}=A_{i,j}+A_{i+1,j+1}$ satisfy $t_{i,j}\\ne t_{i,j+1}$ for $j<m-2$ and $t_{i,j}\\ne t_{i+1,j}$ for $i<n-1$. Let $R=\\{0,1\\}^m$, $\\tau_j(r,s)=r_j+s_{j+1}$ for $0\\le j<m-1$, and $S_m=\\{(r,s)\\in R^2:\\tau_j(r,s)\\ne\\tau_{j+1}(r,s)\\text{ for }0\\le j<m-2\\}$. Let $T_m$ be the 0/1 matrix on $S_m$ with an edge $(r,s)\\to(s,t)$ iff $(s,t)\\in S_m$ and $\\tau_j(r,s)\\ne\\tau_j(s,t)$ for all $0\\le j<m-1$, and $\\mathbf1$ the all-ones vector. Then for all $m\\ge2$ and $n\\ge1$, $a^{(m)}_n=\\mathbf1^{\\mathsf T}T_m^{n-1}\\mathbf1$ (for $m=6$ this is the source's Lemma 2).",
+      "title": "Transfer-matrix representation of the trace array counts"
+    },
+    "zh": {
+      "contribution": "数组与相邻行对的游走一一对应：状态条件保证行对内部的水平规则，边条件保证相重叠行对之间的竖直规则。计数长度比数组行数少二的游走即得公式。",
+      "credit": "由 Haobo Ma 与 Wenlin Zhang 证明；转移矩阵方法是经典的（Stanley, Enumerative Combinatorics 1, §4.7）。",
+      "motivation": "它把对所有长度的计数问题化为有限矩阵上的线性代数，是本文其余结果的基础。",
+      "statement": "设 $a^{(m)}_n$ 为满足下述条件的二元数组 $A\\in\\{0,1\\}^{(n+1)\\times m}$ 的个数（带标号、开边界）：块迹 $t_{i,j}=A_{i,j}+A_{i+1,j+1}$ 满足：当 $j<m-2$ 时 $t_{i,j}\\ne t_{i,j+1}$，当 $i<n-1$ 时 $t_{i,j}\\ne t_{i+1,j}$。令 $R=\\{0,1\\}^m$，$\\tau_j(r,s)=r_j+s_{j+1}$（$0\\le j<m-1$），$S_m=\\{(r,s)\\in R^2:\\ \\text{对 }0\\le j<m-2\\text{ 有 }\\tau_j(r,s)\\ne\\tau_{j+1}(r,s)\\}$。设 $T_m$ 为 $S_m$ 上的 0/1 矩阵，存在边 $(r,s)\\to(s,t)$ 当且仅当 $(s,t)\\in S_m$ 且对所有 $0\\le j<m-1$ 有 $\\tau_j(r,s)\\ne\\tau_j(s,t)$；$\\mathbf1$ 为全 1 向量。则对所有 $m\\ge2$、$n\\ge1$，$a^{(m)}_n=\\mathbf1^{\\mathsf T}T_m^{n-1}\\mathbf1$（$m=6$ 时即原文引理 2）。",
+      "title": "迹数组计数的转移矩阵表示"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-075640-AD6E-TransferMatrixRepresentationOfTheTraceArrayCounts",
+  "review_scope": {
+    "boundary_cases": "$n=1$ included: $T^0=I$ so $a^{(m)}_1=|S_m|$ (680 for $m=6$).",
+    "correspondence": {
+      "conclusion": "$a^{(m)}_n=\\mathbf1^{T}T_m^{n-1}\\mathbf1$; for $m=6$ this is Lemma 2, $a_n=\\mathbf1^TT^{n-1}\\mathbf1$.",
+      "correspondence": "The Lean definitions follow Section 2 exactly. `tau p j = r_j + s_{j+1}`; `inStates` requires τ_j≠τ_{j+1} for j+2<m (0≤j<m-2, i.e. j<4 at m=6); and `transferMatrix` has entry 1 iff the second row of the source pair equals the first row of the target and τ_j(r,s)≠τ_j(s,t) for all j<m-1. Requiring the target to be in S_m is built into the index type. Since `1ᵀ T^{n-1} 1` is the sum of all entries of T^{n-1}, the statement for every n≥1 (with n=1 giving |S_m|) is exactly the source lemma. The only extension is to general m≥2, and the source itself asserts that.",
+      "definitions": "$a^{(m)}_n$: number of $(n+1)\\times m$ binary arrays with the trace rule of Section 1 ($a_n=a^{(6)}_n$). $R=\\{0,1\\}^m$, $\\tau_j(r,s)=r_j+s_{j+1}$ ($0\\le j<m-1$). State set $S_m=\\{(r,s)\\in R^2:\\tau_j(r,s)\\ne\\tau_{j+1}(r,s)\\ \\text{for } 0\\le j<m-2\\}$. $T_m$ is the 0/1 matrix on $S_m$ with an edge $(r,s)\\to(s,t)$ iff $(s,t)\\in S_m$ and $\\tau_j(r,s)\\ne\\tau_j(s,t)$ for all $0\\le j<m-1$. $\\mathbf1$ is the all-ones vector on $S_m$.",
+      "hypotheses": "$n\\ge1$ (and $m\\ge2$ for the general-width version stated in Section 4).",
+      "reviewer": "site-review-e36dhtsiLP01O9NVk6Lf5G2LqaxuaNtHOEK8wsD2qWg",
+      "scope": "Original curated target direct-584116ab6d5de34b4a5ff800 / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+      "source_statement": "Let $a^{(m)}_n$ be the number of binary arrays $A\\in\\{0,1\\}^{(n+1)\\times m}$ (labeled, open boundary) whose block traces $t_{i,j}=A_{i,j}+A_{i+1,j+1}$ satisfy $t_{i,j}\\ne t_{i,j+1}$ for $j<m-2$ and $t_{i,j}\\ne t_{i+1,j}$ for $i<n-1$. Let $R=\\{0,1\\}^m$, $\\tau_j(r,s)=r_j+s_{j+1}$ for $0\\le j<m-1$, and $S_m=\\{(r,s)\\in R^2:\\tau_j(r,s)\\ne\\tau_{j+1}(r,s)\\text{ for }0\\le j<m-2\\}$. Let $T_m$ be the 0/1 matrix on $S_m$ with an edge $(r,s)\\to(s,t)$ iff $(s,t)\\in S_m$ and $\\tau_j(r,s)\\ne\\tau_j(s,t)$ for all $0\\le j<m-1$, and $\\mathbf1$ the all-ones vector. Then for all $m\\ge2$ and $n\\ge1$, $a^{(m)}_n=\\mathbf1^{\\mathsf T}T_m^{n-1}\\mathbf1$ (for $m=6$ this is the source's Lemma 2)."
+    },
+    "dependencies": "Bijection between arrays and walks of row pairs (proof of Lemma 2); transfer-matrix method (Stanley, EC1 §4.7).",
+    "domains": "$m\\in\\mathbb N$, $m\\ge2$; $n\\in\\mathbb N$, $n\\ge1$; matrix entries in $\\mathbb Z$.",
+    "nonvacuity": "$S_6$ has 680 states and 3456 edges (source, Section 2), so both sides are nonzero.",
+    "preparer": "site-publication-4e06e812177d40091d8e1faf6d72deaa472b74ed",
+    "reviewer": "site-review-e36dhtsiLP01O9NVk6Lf5G2LqaxuaNtHOEK8wsD2qWg",
+    "source_sha256": "0a5d7f0d633e891d4b3cae2d9a56a16e802bd70fb1620757a0d534c10f997aab",
+    "target_digest": "64bca499400865f67c7f776d13f713f92109d61faab635bfdc28d7b3f21777d7"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Haobo Ma",
+      "Wenlin Zhang"
+    ],
+    "locator": "Manuscript lines 85, 67–68, 74–75, 216–218",
+    "path": "README.md",
+    "prior_credit": "Proved by Haobo Ma and Wenlin Zhang; the transfer-matrix method is classical (Stanley, Enumerative Combinatorics 1, §4.7).",
+    "revision": "4e06e812177d40091d8e1faf6d72deaa472b74ed",
+    "sha256": "0a5d7f0d633e891d4b3cae2d9a56a16e802bd70fb1620757a0d534c10f997aab"
+  },
+  "source_digest": "0a5d7f0d633e891d4b3cae2d9a56a16e802bd70fb1620757a0d534c10f997aab",
+  "sources": {
+    "README.md": {
+      "sha256": "0a5d7f0d633e891d4b3cae2d9a56a16e802bd70fb1620757a0d534c10f997aab"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Classical\n\n/-- Source (note.tex, Section 1): trace-admissible `(n+1) × m` binary arrays. -/\ndef traceAdmissible (n m : ℕ) (A : Fin (n + 1) → Fin m → Bool) : Prop :=\n  let e : ℕ → ℕ → ℕ := fun i j =>\n    if h : i < n + 1 ∧ j < m then (A ⟨i, h.1⟩ ⟨j, h.2⟩).toNat else 0\n  let t : ℕ → ℕ → ℕ := fun i j => e i j + e (i + 1) (j + 1)\n  (∀ i j : ℕ, i < n → j + 2 < m → t i j ≠ t i (j + 1)) ∧\n  (∀ i j : ℕ, i + 1 < n → j + 1 < m → t i j ≠ t (i + 1) j)\n\n/-- Number of admissible `(n+1) × m` binary arrays; `a^{(m)}_n` in the source. -/\nnoncomputable def traceCount (n m : ℕ) : ℕ :=\n  Nat.card {A : Fin (n + 1) → Fin m → Bool // traceAdmissible n m A}\n\n/-- Entry `r_j` of a binary row of length `m` as a natural number (0 out of range). -/\ndef rowVal {m : ℕ} (r : Fin m → Bool) (j : ℕ) : ℕ :=\n  if h : j < m then (r ⟨j, h⟩).toNat else 0\n\n/-- Source (Section 2): `τ_j(r,s) = r_j + s_{j+1}` for `0 ≤ j < m-1`. -/\ndef tau {m : ℕ} (p : (Fin m → Bool) × (Fin m → Bool)) (j : ℕ) : ℕ :=\n  rowVal p.1 j + rowVal p.2 (j + 1)\n\n/-- Source (Section 2): the state set `S_m = {(r,s) : τ_j ≠ τ_{j+1} for 0 ≤ j < m-2}`. -/\ndef inStates (m : ℕ) (p : (Fin m → Bool) × (Fin m → Bool)) : Prop :=\n  ∀ j : ℕ, j + 2 < m → tau p j ≠ tau p (j + 1)\n\n/-- The state type `S_m`. -/\nabbrev States (m : ℕ) := {p : (Fin m → Bool) × (Fin m → Bool) // inStates m p}\n\n/-- Source (Section 2): transfer matrix `T_m` on `S_m`; entry `((r,s),(s',t))` is `1`\nexactly when `s' = s` and `τ_j(r,s) ≠ τ_j(s,t)` for every `0 ≤ j < m-1`\n(the target `(s,t)` lies in `S_m` by construction of the index type). -/\nnoncomputable def transferMatrix (m : ℕ) : Matrix (States m) (States m) ℤ :=\n  fun p q => if p.1.2 = q.1.1 ∧ ∀ j : ℕ, j + 1 < m → tau p.1 j ≠ tau q.1 j then 1 else 0\n\n/-- Lemma 2 (stated for width 6; the source notes the same bijection gives every width\n`m ≥ 2`): `a^{(m)}_n = 1ᵀ T_m^{n-1} 1` for every `n ≥ 1`. Here `1ᵀ M 1` is the sum of all\nentries of `M`. -/\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 2 ≤ m → ∀ n : ℕ, 1 ≤ n →\n    (traceCount n m : ℤ) = ∑ p : States m, ∑ q : States m, (transferMatrix m ^ (n - 1)) p q\n",
+    "state": "preparing",
+    "target_digest": "64bca499400865f67c7f776d13f713f92109d61faab635bfdc28d7b3f21777d7"
+  },
+  "target_id": "proposition"
+}
